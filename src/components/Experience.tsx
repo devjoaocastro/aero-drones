@@ -80,6 +80,7 @@ function ArmUnit({ spec, fx }: { spec: ArmSpec; fx: RefObject<Fx> }) {
   const prop = useRef<THREE.Group>(null!)
   const disc = useRef<THREE.MeshBasicMaterial>(null!)
   const label = useRef<HTMLDivElement>(null)
+  const scroll = useScroll()
   const [dx, dz] = spec.dir
   const angle = -Math.atan2(dz, dx)
 
@@ -127,8 +128,10 @@ function ArmUnit({ spec, fx }: { spec: ArmSpec; fx: RefObject<Fx> }) {
             <meshBasicMaterial ref={disc} color={CYAN} transparent opacity={0.1} side={THREE.DoubleSide} depthWrite={false} />
           </mesh>
         </group>
-        {/* exploded-view engineering callout */}
-        <Html center position={[1.04, 0.72, 0]} className="pin-html" zIndexRange={[20, 0]}>
+        {/* exploded-view engineering callout — portal into scroll.fixed: the
+            default target is the scrolled element, which shifts the label
+            offscreen by scrollTop on pages > 0 */}
+        <Html center position={[1.04, 0.72, 0]} className="pin-html" zIndexRange={[20, 0]} portal={{ current: scroll.fixed }}>
           <div ref={label} className="callout" style={{ opacity: 0, display: 'none' }}>
             {spec.callout}
           </div>
@@ -179,7 +182,7 @@ const KEYS: Pose[] = [
   { x: -0.18, y: -0.05, z: 3.6, rx: -0.55, ry: 0.35, rz: 0 }, // 3 gimbal close-up
   { x: 0, y: 0.4, z: -1.6, rx: 0.05, ry: -0.6, rz: 0.25 }, // 4 autonomy (path overrides)
   { x: 0.26, y: 0.15, z: 0.2, rx: 0.08, ry: 0.9, rz: -0.12 }, // 5 specs station-keep
-  { x: 0, y: -1.15, z: -1.2, rx: 0, ry: 0.25, rz: 0 }, // 6 touchdown on the pad
+  { x: -0.27, y: -1.15, z: -1.2, rx: 0, ry: 0.25, rz: 0 }, // 6 touchdown on the pad (left of the CTA)
 ]
 
 function Drone({ curve }: { curve: THREE.CatmullRomCurve3 }) {
@@ -398,7 +401,7 @@ function TargetReticle({
         <sphereGeometry args={[0.035, 12, 12]} />
         <meshBasicMaterial color={hovered ? ORANGE : CYAN} toneMapped={false} />
       </mesh>
-      <Html center position={[0, -0.85, 0]} className="pin-html" zIndexRange={[20, 0]}>
+      <Html center position={[0, -0.85, 0]} className="pin-html" zIndexRange={[20, 0]} portal={{ current: scroll.fixed }}>
         <div ref={label} className={`hud-pin ${hovered ? 'hud-pin--hot' : ''}`} style={{ opacity: 0, display: 'none' }}>
           <strong>{code}</strong>
           <span>{name}</span>
@@ -461,7 +464,7 @@ function WaypointPin({
           roughness={0.3}
         />
       </mesh>
-      <Html center position={[0, 0.5, 0]} className="pin-html" zIndexRange={[20, 0]}>
+      <Html center position={[0, 0.5, 0]} className="pin-html" zIndexRange={[20, 0]} portal={{ current: scroll.fixed }}>
         <div ref={label} className={`hud-pin ${hovered ? 'hud-pin--hot' : ''}`} style={{ opacity: 0, display: 'none' }}>
           <strong>{code}</strong>
           <span>{name}</span>
@@ -690,9 +693,9 @@ export default function Experience() {
       <WaypointPin position={wp(0.52)} code="WP-02" name="SCAN ORBIT" page={4} />
       <WaypointPin position={wp(1)} code="WP-03" name="EGRESS" page={4} />
 
-      {/* 6 — Touchdown */}
-      <LandingPad position={[0, padY, -1.2]} />
-      <gridHelper args={[14, 28, '#2a5a68', '#17222b']} position={[0, padY - 0.08, -1.2]} />
+      {/* 6 — Touchdown (offset left so the REQUEST A DEMO CTA never hides it) */}
+      <LandingPad position={[-x(0.27), padY, -1.2]} />
+      <gridHelper args={[14, 28, '#2a5a68', '#17222b']} position={[-x(0.27), padY - 0.08, -1.2]} />
 
       <EffectComposer>
         <Bloom intensity={0.55} luminanceThreshold={0.25} luminanceSmoothing={0.7} mipmapBlur />
